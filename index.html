@@ -179,14 +179,11 @@ details .mini-h{margin:0}
 .tab.on{--c:var(--panel);color:var(--ink);z-index:2}
 .panels{background:var(--panel);border-radius:0 14px 14px 14px;transition:background .35s;padding:clamp(24px,3vw,44px)}
 .panel{display:none}
-/* 탭 없이 모든 카테고리를 한 화면에 펼침 (원래: 탭을 눌러 하나씩 보기) */
+.panels.featured{border-radius:14px;margin-top:28px}
+.panels.featured .panel{scroll-margin-top:84px}
 @media (max-width:900px){#docs-character{grid-template-columns:repeat(2,1fr)!important}}
 @media (max-width:520px){.docs,#docs-character{grid-template-columns:1fr!important}}
 html,body{overflow-x:clip} /* 모바일에서 회전된 폴더 때문에 생기는 가로 스크롤 방지 */
-.tabs-wrap{display:none!important}
-.panels{border-radius:14px!important;margin-top:28px}
-.panel{display:block!important;scroll-margin-top:84px}
-.panel+.panel{margin-top:56px;padding-top:44px;border-top:1px solid var(--line)}
 .panel.on{display:block;animation:fade .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes fade{from{opacity:0;transform:translateY(18px)}}
 .p-head{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:end;padding-bottom:4px;margin-bottom:40px;position:relative}
@@ -477,24 +474,27 @@ document.addEventListener('error', e => {
 <section id="work">
   <div class="sec-title reveal"><h2 class="h2">Projects</h2></div>
 
-  <div class="tabs-wrap">
-    <div class="tabs" role="tablist">
-      <button class="tab on" data-tab="character"><small>01</small><span class="nm">대표작</span><span class="arr">→</span></button>
-      <button class="tab" data-tab="interior"><small>02</small><span class="nm">데이터·AI 기반 UX</span><span class="arr">→</span></button>
-      <button class="tab" data-tab="editorial"><small>03</small><span class="nm">서비스 UX/UI</span><span class="arr">→</span></button>
-      <button class="tab" data-tab="web"><small>04</small><span class="nm">모빌리티·차량</span><span class="arr">→</span></button>
-    </div>
-  </div>
-
-  <div class="panels">
+  <div class="panels featured">
   <div class="panel on" id="p-character">
     <div class="p-head">
       <h3><span class="nm">대표작</span></h3>
     </div>
     <div class="docs" id="docs-character" style="grid-template-columns:repeat(3,1fr);gap:22px"></div>
   </div>
+  </div>
 
-  <div class="panel" id="p-interior">
+  <div class="sites-head uni-title" style="margin-top:44px"><b>All Projects</b><span>카테고리를 눌러 전체 프로젝트를 볼 수 있어요</span></div>
+
+  <div class="tabs-wrap" style="margin-top:12px">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="interior"><small>01</small><span class="nm">데이터·AI 기반 UX</span><span class="arr">→</span></button>
+      <button class="tab" data-tab="editorial"><small>02</small><span class="nm">서비스 UX/UI</span><span class="arr">→</span></button>
+      <button class="tab" data-tab="web"><small>03</small><span class="nm">모빌리티·차량</span><span class="arr">→</span></button>
+    </div>
+  </div>
+
+  <div class="panels">
+  <div class="panel on" id="p-interior">
     <div class="p-head">
       <h3><span class="nm">데이터·AI 기반 UX</span></h3>
     </div>
@@ -565,7 +565,7 @@ const TABS = {
   editorial: '서비스 UX/UI',
   web: '모빌리티·차량',
 };
-const HIDE = ['sns', 'video', 'web'];
+const HIDE = ['sns', 'video'];
 
 Object.entries(TABS).forEach(([k, name]) => document.querySelectorAll(`.tab[data-tab="${k}"] .nm, #desk .fold[data-tab="${k}"] span, #p-${k} h3 .nm`).forEach(e => e.textContent = name));
 HIDE.forEach(k => document.querySelectorAll(`.tab[data-tab="${k}"], #desk .fold[data-tab="${k}"], #p-${k}`).forEach(e => e.remove()));
@@ -613,7 +613,7 @@ document.querySelectorAll('[data-gallery]').forEach(box => {
 /* document shelf: one tab per category, cover card opens the full set */
 const GROUPS = {
   character: ['doc5', 'doc4', 'doc7'],   /* 대표작: LG SwapIt, SISU 가계부, 링카 */
-  interior:  ['doc8', 'doc9', 'doc6'],
+  interior:  ['doc5', 'doc4', 'doc8', 'doc9', 'doc6'],
   editorial: ['doc1', 'doc2', 'doc3', 'doc10'],
   web:       ['doc7'],
 };
@@ -658,7 +658,7 @@ const tabs = document.querySelectorAll('.tab');
 function openTab(name, jump) {
   stopAllReels();
   tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name));
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+  document.querySelectorAll('.panels:not(.featured) .panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
   document.querySelector(`.tab[data-tab="${name}"]`).scrollIntoView({inline: 'center', block: 'nearest'});
   if (jump || document.querySelector('.tabs-wrap').getBoundingClientRect().top < 70)
     window.scrollTo({top: document.querySelector('.panels').getBoundingClientRect().top + scrollY - 140, behavior: jump ? 'smooth' : 'auto'});
@@ -667,7 +667,7 @@ tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openTab(a.dataset.go, true); }));
 
 /* desk folders open their tab */
-document.querySelectorAll('#desk .fold').forEach(f => f.addEventListener('click', () => { const p = document.getElementById('p-' + f.dataset.tab); if (p) p.scrollIntoView({behavior: 'smooth', block: 'start'}); }));
+document.querySelectorAll('#desk .fold').forEach(f => f.addEventListener('click', () => { if (f.dataset.tab === 'character') { document.getElementById('p-character').scrollIntoView({behavior: 'smooth', block: 'start'}); } else { openTab(f.dataset.tab, true); } }));
 document.querySelectorAll('.p-head p').forEach(p => { p.innerHTML = p.innerHTML.replace(/<br>/g, ' <br>').replace(/다\.\s+(?=\S)/g, '다. <span class="pbr"></span>'); });
 
 /* lightbox */
