@@ -179,6 +179,14 @@ details .mini-h{margin:0}
 .tab.on{--c:var(--panel);color:var(--ink);z-index:2}
 .panels{background:var(--panel);border-radius:0 14px 14px 14px;transition:background .35s;padding:clamp(24px,3vw,44px)}
 .panel{display:none}
+/* 탭 없이 모든 카테고리를 한 화면에 펼침 (원래: 탭을 눌러 하나씩 보기) */
+@media (max-width:900px){#docs-character{grid-template-columns:repeat(2,1fr)!important}}
+@media (max-width:520px){.docs,#docs-character{grid-template-columns:1fr!important}}
+html,body{overflow-x:clip} /* 모바일에서 회전된 폴더 때문에 생기는 가로 스크롤 방지 */
+.tabs-wrap{display:none!important}
+.panels{border-radius:14px!important;margin-top:28px}
+.panel{display:block!important;scroll-margin-top:84px}
+.panel+.panel{margin-top:56px;padding-top:44px;border-top:1px solid var(--line)}
 .panel.on{display:block;animation:fade .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes fade{from{opacity:0;transform:translateY(18px)}}
 .p-head{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:end;padding-bottom:4px;margin-bottom:40px;position:relative}
@@ -557,7 +565,7 @@ const TABS = {
   editorial: '서비스 UX/UI',
   web: '모빌리티·차량',
 };
-const HIDE = ['sns', 'video'];
+const HIDE = ['sns', 'video', 'web'];
 
 Object.entries(TABS).forEach(([k, name]) => document.querySelectorAll(`.tab[data-tab="${k}"] .nm, #desk .fold[data-tab="${k}"] span, #p-${k} h3 .nm`).forEach(e => e.textContent = name));
 HIDE.forEach(k => document.querySelectorAll(`.tab[data-tab="${k}"], #desk .fold[data-tab="${k}"], #p-${k}`).forEach(e => e.remove()));
@@ -605,7 +613,7 @@ document.querySelectorAll('[data-gallery]').forEach(box => {
 /* document shelf: one tab per category, cover card opens the full set */
 const GROUPS = {
   character: ['doc5', 'doc4', 'doc7'],   /* 대표작: LG SwapIt, SISU 가계부, 링카 */
-  interior:  ['doc5', 'doc4', 'doc8', 'doc9', 'doc6'],
+  interior:  ['doc8', 'doc9', 'doc6'],
   editorial: ['doc1', 'doc2', 'doc3', 'doc10'],
   web:       ['doc7'],
 };
@@ -659,7 +667,7 @@ tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openTab(a.dataset.go, true); }));
 
 /* desk folders open their tab */
-document.querySelectorAll('#desk .fold').forEach(f => f.addEventListener('click', () => openTab(f.dataset.tab, true)));
+document.querySelectorAll('#desk .fold').forEach(f => f.addEventListener('click', () => { const p = document.getElementById('p-' + f.dataset.tab); if (p) p.scrollIntoView({behavior: 'smooth', block: 'start'}); }));
 document.querySelectorAll('.p-head p').forEach(p => { p.innerHTML = p.innerHTML.replace(/<br>/g, ' <br>').replace(/다\.\s+(?=\S)/g, '다. <span class="pbr"></span>'); });
 
 /* lightbox */
