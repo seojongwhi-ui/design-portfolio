@@ -694,14 +694,14 @@ document.addEventListener('keydown', e => {
 
 /* document viewer: all pages at once, click a page to enlarge */
 const vw = document.getElementById('viewer'), vwGrid = vw.querySelector('.vw-grid');
-document.querySelector('.panels')?.addEventListener('click', e => {
+document.querySelectorAll('.panels').forEach(pn => pn.addEventListener('click', e => {
   const f = e.target.closest('.doc'); if (!f) return;
   const key = f.dataset.doc;
   vw.querySelector('.vw-bar b').textContent = f.dataset.t;
   vw.querySelector('.vw-bar span').textContent = f.dataset.d + ' · ' + lists[key].length + 'p';
   vwGrid.innerHTML = lists[key].map((src, i) => `<figure class="item" data-key="${key}" data-i="${i}"><img src="${src}" alt="" loading="lazy"><em>${i + 1}</em></figure>`).join('');
   vw.classList.add('on'); vw.scrollTop = 0; document.body.style.overflow = 'hidden';
-});
+}));
 const closeVw = () => { vw.classList.remove('on'); document.body.style.overflow = ''; };
 vw.querySelector('.vw-x').onclick = closeVw;
 vw.addEventListener('click', e => { if (e.target === vw) closeVw(); });
